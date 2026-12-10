@@ -6,4 +6,6 @@ public interface LedgerService {
 
 	StoredResponse fund(UUID walletId, String idempotencyKey, FundRequest request);
 
+	StoredResponse debit(UUID walletId, String idempotencyKey, DebitRequest request, String path);
+
 }

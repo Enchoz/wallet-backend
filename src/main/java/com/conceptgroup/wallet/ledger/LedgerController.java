@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.conceptgroup.wallet.idempotency.IdempotencyKeys;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
 @RestController
@@ -30,7 +31,19 @@ public class LedgerController {
 			@PathVariable UUID id,
 			@RequestHeader(IdempotencyKeys.HEADER) String idempotencyKey,
 			@Valid @RequestBody FundRequest request) {
-		StoredResponse response = ledger.fund(id, idempotencyKey, request);
+		return toResponse(ledger.fund(id, idempotencyKey, request));
+	}
+
+	@PostMapping("/{id}/debits")
+	public ResponseEntity<String> debit(
+			@PathVariable UUID id,
+			@RequestHeader(IdempotencyKeys.HEADER) String idempotencyKey,
+			@Valid @RequestBody DebitRequest request,
+			HttpServletRequest httpRequest) {
+		return toResponse(ledger.debit(id, idempotencyKey, request, httpRequest.getRequestURI()));
+	}
+
+	private static ResponseEntity<String> toResponse(StoredResponse response) {
 		return ResponseEntity.status(response.status())
 				.contentType(MediaType.APPLICATION_JSON)
 				.body(response.body());
