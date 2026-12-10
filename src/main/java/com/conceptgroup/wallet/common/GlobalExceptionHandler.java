@@ -3,6 +3,7 @@ package com.conceptgroup.wallet.common;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
+import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -70,6 +71,9 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler(MethodArgumentTypeMismatchException.class)
 	public ResponseEntity<ApiError> handleTypeMismatch(MethodArgumentTypeMismatchException ex,
 			HttpServletRequest request) {
+		if (ex.getRequiredType() != null && UUID.class.equals(ex.getRequiredType())) {
+			return respond(ApiError.from(ApiException.notFound("Wallet not found."), request.getRequestURI(), now()));
+		}
 		String field = ex.getName();
 		return respond(ApiError.of(ErrorCodes.VALIDATION_ERROR, "Invalid value for " + field + ".", 400,
 				request.getRequestURI(), now(), List.of(new ApiError.FieldError(field, "Invalid value."))));

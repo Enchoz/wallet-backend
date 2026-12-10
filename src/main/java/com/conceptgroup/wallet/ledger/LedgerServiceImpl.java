@@ -8,6 +8,7 @@ import java.util.regex.Pattern;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import com.conceptgroup.wallet.common.ApiError;
@@ -180,6 +181,17 @@ public class LedgerServiceImpl implements LedgerService {
 			throw ApiException.validation("cardLast4", "Card last 4 must be exactly four digits.");
 		}
 		return cardLast4;
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public List<TransactionResponse> history(UUID walletId) {
+		if (!wallets.existsById(walletId)) {
+			throw ApiException.notFound("Wallet not found.");
+		}
+		return transactions.findByWalletIdOrderByCreatedAtDescIdDesc(walletId).stream()
+				.map(TransactionResponse::from)
+				.toList();
 	}
 
 	private Wallet requireWalletForUpdate(UUID walletId) {
