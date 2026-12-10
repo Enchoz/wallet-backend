@@ -20,11 +20,11 @@ public class ApiException extends RuntimeException {
 	}
 
 	public static ApiException validation(String field, String message) {
-		return new ApiException("VALIDATION_ERROR", 400, message, List.of(new FieldViolation(field, message)));
+		return new ApiException(ErrorCodes.VALIDATION_ERROR, 400, message, List.of(new FieldViolation(field, message)));
 	}
 
 	public static ApiException notFound(String message) {
-		return new ApiException("WALLET_NOT_FOUND", 404, message, List.of());
+		return new ApiException(ErrorCodes.WALLET_NOT_FOUND, 404, message, List.of());
 	}
 
 	public static ApiException conflict(String code, String message) {
@@ -36,7 +36,7 @@ public class ApiException extends RuntimeException {
 	}
 
 	public static ApiException idempotencyKeyRequired() {
-		return new ApiException("IDEMPOTENCY_KEY_REQUIRED", 400, "Idempotency-Key header is required.", List.of());
+		return new ApiException(ErrorCodes.IDEMPOTENCY_KEY_REQUIRED, 400, "Idempotency-Key header is required.", List.of());
 	}
 
 	public String code() {
